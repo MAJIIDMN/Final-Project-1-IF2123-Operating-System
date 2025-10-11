@@ -8,6 +8,10 @@ SOURCE_FOLDER = src
 OUTPUT_FOLDER = bin
 ISO_NAME      = ROSE
 
+# discover sources and create corresponding object paths in $(OUTPUT_FOLDER)
+SRCS := $(shell find $(SOURCE_FOLDER) -name '*.c')
+OBJS := $(patsubst $(SOURCE_FOLDER)/%.c,$(OUTPUT_FOLDER)/%.o,$(SRCS))
+
 # Flags
 WARNING_CFLAG = -Wall -Wextra -Werror
 DEBUG_CFLAG   = -fshort-wchar -g
@@ -22,19 +26,26 @@ run: all
 all: build
 build: iso
 clean:
-	rm -rf *.o *.iso $(OUTPUT_FOLDER)/kernel
+	rm -rf *.o *.iso $(OUTPUT_FOLDER)/kernel $(OUTPUT_FOLDER)/*.o
 
 
 
-kernel:
-	@$(ASM) $(AFLAGS) $(SOURCE_FOLDER)/kernel-entrypoint.s -o $(OUTPUT_FOLDER)/kernel-entrypoint.o
-	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/kernel.c -o $(OUTPUT_FOLDER)/kernel.o
-	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/gdt.c    -o $(OUTPUT_FOLDER)/gdt.o
-	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/text/framebuffer.c -o $(OUTPUT_FOLDER)/framebuffer.o
-	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/cpu/portio.c -o $(OUTPUT_FOLDER)/portio.o
-	@$(LIN) $(LFLAGS) bin/*.o -o $(OUTPUT_FOLDER)/kernel
+
+# build kernel from all discovered object files
+kernel: $(OUTPUT_FOLDER)/kernel-entrypoint.o $(OBJS)
+	@$(LIN) $(LFLAGS) $(OUTPUT_FOLDER)/kernel-entrypoint.o $(OBJS) -o $(OUTPUT_FOLDER)/kernel
 	@echo Linking object files and generate elf32...
-	@rm -f *.o
+	@rm -f *.o $(OUTPUT_FOLDER)/*.o
+
+# assemble kernel entrypoint
+$(OUTPUT_FOLDER)/kernel-entrypoint.o: $(SOURCE_FOLDER)/kernel-entrypoint.s
+	@mkdir -p $(dir $@)
+	$(ASM) $(AFLAGS) $< -o $@
+
+# generic rule: compile src/dir/foo.c -> bin/dir/foo.o
+$(OUTPUT_FOLDER)/%.o: $(SOURCE_FOLDER)/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $< -o $@
 
 iso: kernel
 	@mkdir -p $(OUTPUT_FOLDER)/iso/boot/grub
