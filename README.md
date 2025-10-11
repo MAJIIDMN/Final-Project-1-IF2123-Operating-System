@@ -1,14 +1,34 @@
 ![Credit: 朧月](mascot.jpg)
 
-# Template Dasar IF2130 Sistem Operasi - 2025/2026
-Template dasar untuk Tugas Besar IF2130 - Sistem Operasi 2025/2026
+# Tugas Besar IF2130 Sistem Operasi - 2025/2026
 
-## README Specification
+## ROSE
 
-Pada file README, minimal kalian harus memiliki hal berikut:
+| NIM      | Nama Anggota             |
+| -------- | ------------------------ |
+| 13524006 | Gabriella Botimada Lubis |
+| 13524008 | Agatha Tatianingseto     |
+| 13524028 | Muhammad Nur Majiid      |
+| 13524033 | Ray Owen Martin          |
+| 13524034 | Jason Edward Salim       |
 
-- Nama Kelompok
+## Menjalankan Program
+
+0. Buka repository ini
+1. Update WSL kalian
+
+```
+sudo apt update
+sudo apt install -y nasm gcc qemu-system-x86 make genisoimage gdb
+```
+
+2. Build & jalankan kernel dengan perintah berikut
+
+```
+make build
+qemu-system-i386 -s -cdrom bin/ROSE.iso
+```
+
 - Daftar Isi
-- Cara Run
 - Fitur yang Dibuat
 - Maskot Kelompok Kalian
