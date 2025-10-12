@@ -5,7 +5,6 @@
 #include "header/stdlib/string.h"
 #include "header/cpu/portio.h"
 
-#define FRAMEBUFFER_MEMORY (0xB8000)
 #define FRAMEBUFFER_WIDTH  80
 #define FRAMEBUFFER_HEIGHT 25
 
