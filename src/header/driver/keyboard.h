@@ -11,6 +11,17 @@
 #define EXT_SCANCODE_LEFT      0x4B
 #define EXT_SCANCODE_RIGHT     0x4D
 
+// Key scancodes
+#define SCANCODE_ENTER         0x1C
+#define SCANCODE_BACKSPACE     0x0E
+#define SCANCODE_LEFT_SHIFT    0x2A
+#define SCANCODE_RIGHT_SHIFT   0x36
+#define SCANCODE_CAPS_LOCK     0x3A
+
+// Release scancodes (press + 0x80)
+#define SCANCODE_LEFT_SHIFT_RELEASE  (SCANCODE_LEFT_SHIFT | 0x80)
+#define SCANCODE_RIGHT_SHIFT_RELEASE (SCANCODE_RIGHT_SHIFT | 0x80)
+
 #define KEYBOARD_DATA_PORT     0x60
 #define EXTENDED_SCANCODE_BYTE 0xE0
 
@@ -28,11 +39,15 @@ extern const char keyboard_scancode_1_to_ascii_map[256];
  * @param read_extended_mode Optional, can be used for signaling next read is extended scancode (ex. arrow keys)
  * @param keyboard_input_on  Indicate whether keyboard ISR is activated or not
  * @param keyboard_buffer    Storing keyboard input values in ASCII
+ * @param shift_pressed      Track if either shift key is currently pressed
+ * @param caps_lock_on       Track caps lock state
  */
 struct KeyboardDriverState {
     bool read_extended_mode;
     bool keyboard_input_on;
     char keyboard_buffer;
+    bool shift_pressed;
+    bool caps_lock_on;
 } __attribute((packed));
 
 

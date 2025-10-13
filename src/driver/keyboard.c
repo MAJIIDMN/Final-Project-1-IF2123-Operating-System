@@ -22,10 +22,33 @@ const char keyboard_scancode_1_to_ascii_map[256] = {
       0,    0,   0,   0,   0,   0,   0,   0,    0,   0,   0,    0,    0,   0,    0,    0,
 };
 
+// Shift mapping for special characters
+const char keyboard_scancode_1_to_ascii_map_shifted[256] = {
+      0, 0x1B, '!', '@', '#', '$', '%', '^',  '&', '*', '(',  ')',  '_', '+', '\b', '\t',
+    'Q',  'W', 'E', 'R', 'T', 'Y', 'U', 'I',  'O', 'P', '{',  '}', '\n',   0,  'A',  'S',
+    'D',  'F', 'G', 'H', 'J', 'K', 'L', ':', '\"', '~',   0, '|',  'Z', 'X',  'C',  'V',
+    'B',  'N', 'M', '<', '>', '?',   0, '*',    0, ' ',   0,    0,    0,   0,    0,    0,
+      0,    0,   0,   0,   0,   0,   0,   0,    0,   0, '-',    0,    0,   0,  '+',    0,
+      0,    0,   0,   0,   0,   0,   0,   0,    0,   0,   0,    0,    0,   0,    0,    0,
+      0,    0,   0,   0,   0,   0,   0,   0,    0,   0,   0,    0,    0,   0,    0,    0,
+      0,    0,   0,   0,   0,   0,   0,   0,    0,   0,   0,    0,    0,   0,    0,    0,
+
+      0,    0,   0,   0,   0,   0,   0,   0,    0,   0,   0,    0,    0,   0,    0,    0,
+      0,    0,   0,   0,   0,   0,   0,   0,    0,   0,   0,    0,    0,   0,    0,    0,
+      0,    0,   0,   0,   0,   0,   0,   0,    0,   0,   0,    0,    0,   0,    0,    0,
+      0,    0,   0,   0,   0,   0,   0,   0,    0,   0,   0,    0,    0,   0,    0,    0,
+      0,    0,   0,   0,   0,   0,   0,   0,    0,   0,   0,    0,    0,   0,    0,    0,
+      0,    0,   0,   0,   0,   0,   0,   0,    0,   0,   0,    0,    0,   0,    0,    0,
+      0,    0,   0,   0,   0,   0,   0,   0,    0,   0,   0,    0,    0,   0,    0,    0,
+      0,    0,   0,   0,   0,   0,   0,   0,    0,   0,   0,    0,    0,   0,    0,    0,
+};
+
 static struct KeyboardDriverState keyboard_state = {
     .read_extended_mode = false,
     .keyboard_input_on  = false,
-    .keyboard_buffer    = 0
+    .keyboard_buffer    = 0,
+    .shift_pressed      = false,
+    .caps_lock_on       = false
 };
 
 void keyboard_state_activate(void) {
@@ -57,14 +80,56 @@ void keyboard_isr(void) {
         return;
     }
 
+    // Handle key releases (scan code has bit 7 set)
     if (sc & 0x80) {
+        uint8_t release_sc = sc & 0x7F; // Remove the release bit
+        
+        // Handle shift key releases
+        if (release_sc == SCANCODE_LEFT_SHIFT || release_sc == SCANCODE_RIGHT_SHIFT) {
+            keyboard_state.shift_pressed = false;
+        }
+        
         pic_ack(IRQ_KEYBOARD);
         return;
     }
 
-    char ascii = keyboard_scancode_1_to_ascii_map[sc];
-    if (ascii != 0 && keyboard_state.keyboard_input_on) {
-        keyboard_state.keyboard_buffer = ascii;
+    // Handle special key presses
+    if (sc == SCANCODE_LEFT_SHIFT || sc == SCANCODE_RIGHT_SHIFT) {
+        keyboard_state.shift_pressed = true;
+        pic_ack(IRQ_KEYBOARD);
+        return;
+    }
+    
+    if (sc == SCANCODE_CAPS_LOCK) {
+        keyboard_state.caps_lock_on = !keyboard_state.caps_lock_on;
+        pic_ack(IRQ_KEYBOARD);
+        return;
+    }
+
+    // Process normal keys
+    if (keyboard_state.keyboard_input_on) {
+        char ascii = 0;
+        
+        // Determine if we should use shifted characters
+        bool use_shift = keyboard_state.shift_pressed;
+        
+        if (use_shift) {
+            ascii = keyboard_scancode_1_to_ascii_map_shifted[sc];
+        } else {
+            ascii = keyboard_scancode_1_to_ascii_map[sc];
+        }
+        
+        // Apply caps lock to letters only
+        if (keyboard_state.caps_lock_on && ascii >= 'a' && ascii <= 'z') {
+            ascii = ascii - 'a' + 'A';
+        } else if (keyboard_state.caps_lock_on && ascii >= 'A' && ascii <= 'Z') {
+            ascii = ascii - 'A' + 'a';
+        }
+        
+        // Store the character if it's valid
+        if (ascii != 0) {
+            keyboard_state.keyboard_buffer = ascii;
+        }
     }
 
     pic_ack(IRQ_KEYBOARD);
