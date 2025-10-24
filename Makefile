@@ -4,9 +4,10 @@ LIN           = ld
 CC            = gcc
 
 # Directory
-SOURCE_FOLDER = src
-OUTPUT_FOLDER = bin
-ISO_NAME      = ROSE
+SOURCE_FOLDER	= src
+OUTPUT_FOLDER	= bin
+ISO_NAME		= ROSE
+DISK_NAME		= storage
 
 # discover sources and create corresponding object paths in $(OUTPUT_FOLDER)
 SRCS := $(shell find $(SOURCE_FOLDER) -name '*.c')
@@ -22,13 +23,14 @@ CFLAGS        = $(DEBUG_CFLAG) $(WARNING_CFLAG) $(STRIP_CFLAG) -m32 -c -I$(SOURC
 AFLAGS        = -f elf32 -g -F dwarf
 LFLAGS        = -T $(SOURCE_FOLDER)/linker.ld -melf_i386
 
-
+disk:
+	@qemu-img create -f raw $(OUTPUT_FOLDER)/$(DISK_NAME).bin 4M;
 run: all
-	@qemu-system-i386 -s -S -cdrom $(OUTPUT_FOLDER)/$(ISO_NAME).iso
+	@qemu-system-i386 -s -drive file=bin/storage.bin,format=raw,if=ide,index=0,media=disk -cdrom bin/ROSE.iso
 all: build
 build: iso
 clean:
-	rm -rf *.o *.iso $(OUTPUT_FOLDER)/kernel $(OUTPUT_FOLDER)/*.o
+	rm -rf *.o *.iso $(OUTPUT_FOLDER)/*.iso $(OUTPUT_FOLDER)/kernel $(OUTPUT_FOLDER)/**/*.o $(OUTPUT_FOLDER)/storage.bin
 
 
 
