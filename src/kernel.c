@@ -6,6 +6,37 @@
 #include "header/cpu/idt.h"
 #include "header/kernel-entrypoint.h"
 #include "header/driver/disk.h"
+#include "header/filesystem/crud.h"
+#include "header/stdlib/string.h"
+
+// Helper function to display text on screen
+void display_text(const char *text, int *row, int *col) {
+    while (*text) {
+        if (*text == '\n') {
+            (*row)++;
+            *col = 0;
+            if (*row >= FRAMEBUFFER_HEIGHT) {
+                *row = FRAMEBUFFER_HEIGHT - 1;
+            }
+        } else {
+            framebuffer_write(*row, *col, *text, 0xF, 0);
+            (*col)++;
+            if (*col >= FRAMEBUFFER_WIDTH) {
+                (*row)++;
+                *col = 0;
+                if (*row >= FRAMEBUFFER_HEIGHT) {
+                    *row = FRAMEBUFFER_HEIGHT - 1;
+                }
+            }
+        }
+        text++;
+    }
+}
+
+// Simple CRUD demonstration function
+void demonstrate_crud() {
+    // Old EXT2 demo function removed - now using unified CRUD implementation
+}
 
 void kernel_setup(void) {
     load_gdt(&_gdt_gdtr);
@@ -15,47 +46,29 @@ void kernel_setup(void) {
     framebuffer_clear();
     framebuffer_set_cursor(0, 0);
    
-    struct BlockBuffer b;
-    for (int i = 0; i < 512; i++) b.buf[i] = i % 16;
-    write_blocks(&b, 17, 1);
-    // while (true);
-
+    // Clear screen and start CRUD shell immediately
+    framebuffer_clear();
+    
     int row = 0, col = 0;
+    
+    // Initialize and start the unified CRUD shell
+    init_crud_shell(&row, &col);
+    
+    // Activate keyboard for input
     keyboard_state_activate();
-    framebuffer_set_cursor(row,col);
-    for (uint32_t i = 0; i < BLOCK_SIZE; ++i) b.buf[i] = 0;
+    
+    // Main shell loop with better keyboard handling
     while (true) {
-        char c;
-        get_keyboard_buffer(&c);
-        if(c) {
-            if(c == '\n') {  // Enter key - move to next line
-                row++;
-                col = 0;
-                if(row >= FRAMEBUFFER_HEIGHT) {
-                    row = FRAMEBUFFER_HEIGHT - 1;
-                }
-            } else if(c == '\b') {  // Delete previous character
-                if(col > 0) {
-                    col--;
-                    framebuffer_write(row, col, ' ', 0xF, 0);  // Clear char
-                } else if(row > 0) {
-                    row--;
-                    col = FRAMEBUFFER_WIDTH - 1;
-                    framebuffer_write(row, col, ' ', 0xF, 0);
-                }
-            } else {  // Normal character
-                framebuffer_write(row, col, c, 0xF, 0);
-                col++;
-                if(col >= FRAMEBUFFER_WIDTH) {
-                    row++;
-                    col = 0;
-                    if(row >= FRAMEBUFFER_HEIGHT) {
-                        row = FRAMEBUFFER_HEIGHT - 1;
-                    }
-                }
-            }
-            framebuffer_set_cursor(row, col);
+        char c = 0;
+        
+        // Keep checking for keyboard input
+        while (!c) {
+            get_keyboard_buffer(&c);
+            // Small delay to prevent busy waiting
+            for(volatile int i = 0; i < 1000; i++);
         }
+        
+        // Process the input
+        handle_shell_input(c, &row, &col);
     }
-
 }

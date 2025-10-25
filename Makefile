@@ -32,9 +32,6 @@ build: iso
 clean:
 	rm -rf *.o *.iso $(OUTPUT_FOLDER)/*.iso $(OUTPUT_FOLDER)/kernel $(OUTPUT_FOLDER)/**/*.o $(OUTPUT_FOLDER)/storage.bin
 
-
-
-
 # build kernel from all discovered object files
 kernel: $(OUTPUT_FOLDER)/kernel-entrypoint.o $(OBJS) $(AOBJS)
 	@$(LIN) $(LFLAGS) $(OUTPUT_FOLDER)/kernel-entrypoint.o $(OBJS) $(AOBJS) -o $(OUTPUT_FOLDER)/kernel
