@@ -26,7 +26,7 @@ sudo apt install -y nasm gcc qemu-system-x86 make genisoimage gdb
 
 ```
 make build
-qemu-system-i386 -s -S -drive file=bin/storage.bin,format=raw,if=ide,index=0,media=disk -cdrom bin/ROSE.iso
+make disk && qemu-system-i386 -s -drive file=bin/storage.bin,format=raw,if=ide,index=0,media=disk -cdrom bin/ROSE.iso -boot d -m 32
 ```
 
 - Daftar Isi
