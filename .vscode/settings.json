@@ -1,4 +1,8 @@
 {
-    "debug.onTaskErrors": "debugAnyway",
-    "cmake.ignoreCMakeListsMissing": true,
+  "debug.onTaskErrors": "debugAnyway",
+  "cmake.ignoreCMakeListsMissing": true,
+  "files.associations": {
+    "portio.h": "c",
+    "ext2.h": "c"
+  }
 }

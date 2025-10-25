@@ -5,6 +5,7 @@
 #include "header/cpu/interrupt.h"
 #include "header/cpu/idt.h"
 #include "header/kernel-entrypoint.h"
+#include "header/driver/disk.h"
 
 void kernel_setup(void) {
     load_gdt(&_gdt_gdtr);
@@ -14,45 +15,47 @@ void kernel_setup(void) {
     framebuffer_clear();
     framebuffer_set_cursor(0, 0);
    
+    struct BlockBuffer b;
+    for (int i = 0; i < 512; i++) b.buf[i] = i % 16;
+    write_blocks(&b, 17, 1);
+    // while (true);
+
     int row = 0, col = 0;
     keyboard_state_activate();
+    framebuffer_set_cursor(row,col);
+    for (uint32_t i = 0; i < BLOCK_SIZE; ++i) b.buf[i] = 0;
     while (true) {
         char c;
         get_keyboard_buffer(&c);
-        if (c) {
-            if (c == '\n') {  // Enter key - move to next line
+        if(c) {
+            if(c == '\n') {  // Enter key - move to next line
                 row++;
                 col = 0;
-                if (row >= FRAMEBUFFER_HEIGHT) {
-                    // Simple scroll - move everything up and clear last line
+                if(row >= FRAMEBUFFER_HEIGHT) {
                     row = FRAMEBUFFER_HEIGHT - 1;
-                    // Note: This is a simple implementation - ideally we'd scroll the content
                 }
-            } else if (c == '\b') {  // Backspace key - delete previous character
-                if (col > 0) {
+            } else if(c == '\b') {  // Delete previous character
+                if(col > 0) {
                     col--;
-                    framebuffer_write(row, col, ' ', 0xF, 0);  // Clear the character
-                } else if (row > 0) {
-                    // Move to end of previous line
+                    framebuffer_write(row, col, ' ', 0xF, 0);  // Clear char
+                } else if(row > 0) {
                     row--;
                     col = FRAMEBUFFER_WIDTH - 1;
-                    // Find the actual end of text on previous line (optional enhancement)
                     framebuffer_write(row, col, ' ', 0xF, 0);
                 }
             } else {  // Normal character
                 framebuffer_write(row, col, c, 0xF, 0);
                 col++;
-                if (col >= FRAMEBUFFER_WIDTH) {
+                if(col >= FRAMEBUFFER_WIDTH) {
                     row++;
                     col = 0;
-                    if (row >= FRAMEBUFFER_HEIGHT) {
-                        // Simple scroll - move everything up and clear last line
+                    if(row >= FRAMEBUFFER_HEIGHT) {
                         row = FRAMEBUFFER_HEIGHT - 1;
-                        // Note: This is a simple implementation - ideally we'd scroll the content
                     }
                 }
             }
             framebuffer_set_cursor(row, col);
         }
     }
+
 }
