@@ -1,4 +1,7 @@
-![Credit: Majiid](mascot.gif)
+<p align="center">
+  <img src="mascot.gif" width="300" alt="Mahiru-chan >///<">
+</p>
+
 
 # Tugas Besar IF2130 Sistem Operasi - 2025/2026
 
