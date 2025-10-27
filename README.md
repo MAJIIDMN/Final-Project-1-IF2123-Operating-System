@@ -1,4 +1,4 @@
-![Credit: Majiid](mascot.mp4)
+![Credit: Majiid](mascot.gif)
 
 # Tugas Besar IF2130 Sistem Operasi - 2025/2026
 
