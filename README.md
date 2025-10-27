@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="mascot.gif" width="300" alt="Mahiru-chan >///<">
+  <img src="mascot.gif" width="400" alt="Mahiru-chan >///<">
 </p>
 
 
