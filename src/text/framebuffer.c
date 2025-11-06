@@ -14,7 +14,7 @@
 #define FB_LOW_BYTE_COMMAND  15
 
 void framebuffer_write(uint8_t row, uint8_t col, char c, uint8_t fg, uint8_t bg) {
-    uint16_t *fb = (uint16_t*) FRAMEBUFFER_MEMORY;
+    uint16_t *fb = (uint16_t*) FRAMEBUFFER_MEMORY_OFFSET;
     uint8_t attribute = (bg << 4) | (fg & 0x0F);
     uint16_t cell = ((uint16_t)attribute << 8) | c;
 
@@ -33,7 +33,7 @@ void framebuffer_set_cursor(uint8_t r, uint8_t c) {
 }
 
 void framebuffer_clear(void) {
-    uint16_t *fb = (uint16_t*) FRAMEBUFFER_MEMORY;
+    uint16_t *fb = (uint16_t*) FRAMEBUFFER_MEMORY_OFFSET;
     uint8_t attribute = (0 << 4) | (15 & 0x0F);  // Background hitam, text putih
     uint16_t empty = ((uint16_t)attribute << 8) | ' ';
 

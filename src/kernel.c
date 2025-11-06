@@ -8,6 +8,7 @@
 #include "header/driver/disk.h"
 #include "header/filesystem/crud.h"
 #include "header/stdlib/string.h"
+#include "header/memory/paging.h"
 
 // Helper function to display text on screen
 void display_text(const char *text, int *row, int *col) {
@@ -50,6 +51,8 @@ void kernel_setup(void) {
     framebuffer_clear();
     
     int row = 0, col = 0;
+    paging_allocate_user_page_frame(&_paging_kernel_page_directory, (uint8_t*)0);
+
     
     // Initialize and start the unified CRUD shell
     init_crud_shell(&row, &col);
