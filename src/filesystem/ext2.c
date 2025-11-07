@@ -549,7 +549,9 @@ int8_t write(struct EXT2DriverRequest *request) {
         return 2; // Invalid parent folder
     }
     
-    read_blocks(&buffer, parent_node->i_block[0], 1);
+    uint32_t parent_data_block_lba = parent_node->i_block[0];
+
+    read_blocks(&buffer, parent_data_block_lba, 1);
     
     // Check if file/folder already exists
     uint32_t offset = 0;
@@ -620,7 +622,7 @@ int8_t write(struct EXT2DriverRequest *request) {
     sync_node(&new_node, new_inode);
     
     // Add entry to parent directory
-    read_blocks(&buffer, parent_node->i_block[0], 1);
+    read_blocks(&buffer, parent_data_block_lba, 1);
     
     // Find space for new entry
     offset = 0;
@@ -653,7 +655,7 @@ int8_t write(struct EXT2DriverRequest *request) {
                 memcpy((uint8_t*)new_entry + sizeof(struct EXT2DirectoryEntry), request->name, request->name_len);
                 
                 // Write updated directory
-                write_blocks(&buffer, parent_node->i_block[0], 1);
+                write_blocks(&buffer, parent_data_block_lba, 1);
                 return 0; // Success
             }
         }
@@ -677,7 +679,7 @@ int8_t write(struct EXT2DriverRequest *request) {
             memcpy((uint8_t*)new_entry + sizeof(struct EXT2DirectoryEntry), request->name, request->name_len);
             
             // Write updated directory
-            write_blocks(&buffer, parent_node->i_block[0], 1);
+            write_blocks(&buffer, parent_data_block_lba, 1);
             return 0; // Success
         }
     }
