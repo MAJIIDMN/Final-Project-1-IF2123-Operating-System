@@ -4,10 +4,13 @@
 #include "header/driver/keyboard.h"
 #include "header/cpu/interrupt.h"
 #include "header/cpu/idt.h"
+#include "header/cpu/gdt.h"
 #include "header/kernel-entrypoint.h"
 #include "header/driver/disk.h"
 #include "header/filesystem/crud.h"
 #include "header/stdlib/string.h"
+#include "header/filesystem/ext2.h"
+#include "header/memory/paging.h"
 
 // Helper function to display text on screen
 void display_text(const char *text, int *row, int *col) {
@@ -45,30 +48,26 @@ void kernel_setup(void) {
     activate_keyboard_interrupt();
     framebuffer_clear();
     framebuffer_set_cursor(0, 0);
-   
-    // Clear screen and start CRUD shell immediately
-    framebuffer_clear();
-    
-    int row = 0, col = 0;
-    
-    // Initialize and start the unified CRUD shell
-    init_crud_shell(&row, &col);
-    
-    // Activate keyboard for input
-    keyboard_state_activate();
-    
-    // Main shell loop with better keyboard handling
-    while (true) {
-        char c = 0;
-        
-        // Keep checking for keyboard input
-        while (!c) {
-            get_keyboard_buffer(&c);
-            // Small delay to prevent busy waiting
-            for(volatile int i = 0; i < 1000; i++);
-        }
-        
-        // Process the input
-        handle_shell_input(c, &row, &col);
-    }
+    initialize_filesystem_ext2();
+    gdt_install_tss();
+    set_tss_register();
+
+    // Allocate first 4 MiB virtual memory
+    paging_allocate_user_page_frame(&_paging_kernel_page_directory, (uint8_t*) 0);
+
+    // Write shell into memory
+    struct EXT2DriverRequest request = {
+        .buf                   = (uint8_t*) 0,
+        .name                  = "shell",
+        .parent_inode          = 1,
+        .buffer_size           = 0x100000,
+        .name_len              = 5,
+    };
+    read(request);
+
+    // Set TSS $esp pointer and jump into shell 
+    set_tss_kernel_current_stack();
+    kernel_execute_user_program((uint8_t*) 0);
+
+    while (true);
 }
