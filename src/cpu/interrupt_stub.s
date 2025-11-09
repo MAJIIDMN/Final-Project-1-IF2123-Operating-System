@@ -118,3 +118,11 @@ interrupt_common_stub:
     
     ; Return from interrupt
     iret
+
+
+
+global isr_stub_48
+isr_stub_48:
+    push dword 0 ; Push 0 (syscall tidak punya error code)
+    push dword 48 ; Push nomor interrupt (0x30)
+    jmp interrupt_common_stub

@@ -1,10 +1,10 @@
 global loader       ; the entry symbol for ELF
 global load_gdt     ; load GDT table
 extern kernel_setup ; kernel
-extern _paging_kernel_page_directory ; kernel page directory
+extern paging_kernel_page_directory ; kernel page directory
 
-KERNEL_VIRTUAL_BASE equ 0xC0000000    ; kernel virtual memory
-KERNEL_STACK_SIZE equ 4096           ; size of stack in bytes
+KERNEL_VIRTUAL_BASE equ 0xC0000000   ; kernel virtual memory
+KERNEL_STACK_SIZE equ 2097152        ; size of stack in bytes
 MAGIC_NUMBER      equ 0x1BADB002     ; define the magic number constant
 FLAGS             equ 0x0            ; multiboot flags
 CHECKSUM          equ -MAGIC_NUMBER  ; calculate the checksum
@@ -12,6 +12,7 @@ CHECKSUM          equ -MAGIC_NUMBER  ; calculate the checksum
 
 section .bss
 align 4                              ; align at 4 bytes
+global kernel_stack                  ;
 kernel_stack:                        ; label points to beginning of memory
     resb KERNEL_STACK_SIZE           ; reserve stack for the kernel
 
@@ -26,7 +27,7 @@ section .setup.text
 loader equ (loader_entrypoint - KERNEL_VIRTUAL_BASE)
 loader_entrypoint:         ; the loader label (defined as entry point in linker script)
     ; Set CR3 (CPU page register)
-    mov eax, _paging_kernel_page_directory - KERNEL_VIRTUAL_BASE
+    mov eax, paging_kernel_page_directory - KERNEL_VIRTUAL_BASE
     mov cr3, eax
     ; Use 4 MB paging
     mov eax, cr4
@@ -43,7 +44,7 @@ loader_entrypoint:         ; the loader label (defined as entry point in linker 
     jmp eax
 
 loader_virtual:
-    mov dword [_paging_kernel_page_directory], 0
+    mov dword [paging_kernel_page_directory], 0
     invlpg [0]                                ; Delete identity mapping and invalidate TLB cache for first page
     mov esp, kernel_stack + KERNEL_STACK_SIZE ; Setup stack register to proper location
     call kernel_setup

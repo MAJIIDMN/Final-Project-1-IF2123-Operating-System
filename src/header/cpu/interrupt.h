@@ -170,4 +170,10 @@ struct TSSEntry {
 // Set kernel stack in TSS
 void set_tss_kernel_current_stack(void);
 
+void puts(char* str, uint32_t len, uint8_t color);
+
+void syscall(struct InterruptFrame frame);
+
+void kernel_putchar(char c, uint8_t color);
+
 #endif

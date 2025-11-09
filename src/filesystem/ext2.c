@@ -434,7 +434,7 @@ int8_t read_directory(struct EXT2DriverRequest *prequest) {
  * @return Error code: 0 success - 1 not a file - 2 not enough buffer - 3 not found - 4 parent folder invalid - -1 unknown
  */
 int8_t read(struct EXT2DriverRequest request) {
-    if (!request.buf || !request.name) {
+    if (!request.name) {
         return -1; // Invalid parameters
     }
     

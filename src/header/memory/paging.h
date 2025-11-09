@@ -7,18 +7,18 @@
 #include <stddef.h>
 
 // Note: MB often referring to MiB in context of memory management
-#define SYSTEM_MEMORY_MB 128
+  #define SYSTEM_MEMORY_MB 128
 
-#define PAGE_ENTRY_COUNT 1024
-// Page Frame (PF) Size: (1 << 22) B = 4*1024*1024 B = 4 MiB
-#define PAGE_FRAME_SIZE (1 << (2 + 10 + 10))
-// Maximum usable page frame. Default count: 128 / 4 = 32 page frame
-#define PAGE_FRAME_MAX_COUNT ((SYSTEM_MEMORY_MB << 20) / PAGE_FRAME_SIZE)
+  #define PAGE_ENTRY_COUNT 1024
+  // Page Frame (PF) Size: (1 << 22) B = 4*1024*1024 B = 4 MiB
+  #define PAGE_FRAME_SIZE (1 << (2 + 10 + 10))
+  // Maximum usable page frame. Default count: 128 / 4 = 32 page frame
+  #define PAGE_FRAME_MAX_COUNT ((SYSTEM_MEMORY_MB << 20) / PAGE_FRAME_SIZE)
 
 #define KERNEL_VIRTUAL_ADDRESS_BASE 0xC0000000
 
 // Operating system page directory, using page size PAGE_FRAME_SIZE (4 MiB)
-extern struct PageDirectory _paging_kernel_page_directory;
+extern struct PageDirectory paging_kernel_page_directory;
 
 /**
  * Page Directory Entry Flag, only first 8 bit
@@ -145,6 +145,9 @@ bool paging_free_user_page_frame(struct PageDirectory *page_dir, void *virtual_a
  * @param page_dir Page directory to activate
  */
 void paging_activate(struct PageDirectory *page_dir);
+
+bool paging_is_page_allocated(struct PageDirectory *page_dir, void *virtual_addr);
+
 bool paging_map_user_page(struct PageDirectory *page_dir, void *virtual_addr, void *physical_addr);
 
 #endif

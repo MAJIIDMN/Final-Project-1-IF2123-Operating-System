@@ -5,7 +5,7 @@
 #include "header/text/framebuffer.h"
 #include "header/stdlib/string.h"
 
-__attribute__((aligned(0x1000))) struct PageDirectory _paging_kernel_page_directory = {
+__attribute__((aligned(0x1000))) struct PageDirectory paging_kernel_page_directory = {
     .table = {
         [0] = {
             .flag.present_bit = 1,
@@ -130,7 +130,7 @@ bool paging_allocate_user_page_frame(struct PageDirectory *page_dir, void *virtu
     page_dir->table[page_index].pat = 0;
     page_dir->table[page_index].reserved_1 = 0;
     page_dir->table[page_index].reserved_2 = 0;
-    page_dir->table[page_index].higher_address = (frame_index >> 10) & 0x3FF; // Keep as 0 for 32-bit systems
+    page_dir->table[page_index].higher_address = (frame_index >> 10) & 0xFF; // Keep as 0 for 32-bit systems
 
     flush_single_tlb(virtual_addr);
     return true;
@@ -240,7 +240,7 @@ uint32_t paging_get_free_frame_count(void)
 
 bool paging_is_page_allocated(struct PageDirectory *page_dir, void *virtual_addr)
 {
-    if (!page_dir || !virtual_addr)
+    if (!page_dir)
     {
         return false;
     }

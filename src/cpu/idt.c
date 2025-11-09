@@ -61,6 +61,7 @@ extern void isr_stub_44(void);
 extern void isr_stub_45(void);
 extern void isr_stub_46(void);
 extern void isr_stub_47(void);
+extern void isr_stub_48(void);
 
 static void set_idt_entry(uint8_t vector, uint32_t isr, uint16_t selector, uint8_t flags) {
     idt[vector].offset_low = isr & 0xFFFF;
@@ -109,6 +110,9 @@ void initialize_idt(void) {
     for (int i = 0; i < 48; i++) {
         set_idt_entry(i, isr_table[i], code_segment, flags);
     }
+
+    // 3.3: set up syscall interrupt
+    set_idt_entry(0x30, (uint32_t)isr_stub_48, code_segment, 0xEE); // <-- BENAR
     
     // Load IDT menggunakan assembly instruction
     __asm__ volatile ("lidt %0" : : "m"(idtr));

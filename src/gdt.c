@@ -100,7 +100,7 @@ struct GlobalDescriptorTable global_descriptor_table = {
             .type_bit          = 0x9,
             .dpl               = 0,    // DPL
             .present           = 1,    // P bit
-            .big               = 1,    // D/B bit
+            .big               = 0,    // D/B bit
             .long_mode         = 0,    // L bit
             .granularity       = 0,    // G bit
         },
