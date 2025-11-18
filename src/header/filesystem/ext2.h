@@ -1,25 +1,23 @@
 #ifndef _EXT2_H
 #define _EXT2_H
 
-#include "header/driver/disk.h"
+#include "../driver/disk.h"
 #include <stdint.h>
 #include <stdbool.h>
 #include <stddef.h>
-#include "../stdlib/stdtype.h"
+// #include "../stdlib/stdtype.h"
 
 
 /* -- IF2130 File System constants -- */
 #define BOOT_SECTOR 0 // legacy from FAT32 filesystem IF2130 OS
 #define DISK_SPACE 4194304u // 4MB disk space (because our disk or storage.bin is 4MB)
 #define EXT2_SUPER_MAGIC 0xEF53 // this indicating that the filesystem used by OS is ext2
-#define INODE_SIZE sizeof(struct EXT2Inode) // size of inode
-#define INODES_PER_TABLE (BLOCK_SIZE / INODE_SIZE) // number of inode per block (512 / )
-#define GROUPS_COUNT (BLOCK_SIZE / sizeof(struct EXT2BlockGroupDescriptor)) / 2u // number of groups in the filesystem
-#define BLOCKS_PER_GROUP (DISK_SPACE / BLOCK_SIZE / GROUPS_COUNT) // number of blocks per group
+#define INODE_SIZE sizeof(struct EXT2Inode) // size of inode -> 74
+#define INODES_PER_TABLE (BLOCK_SIZE / INODE_SIZE) // number of inode per block (512 / ) -> 512 / 74 -> 6
+#define GROUPS_COUNT ((BLOCK_SIZE / sizeof(struct EXT2BlockGroupDescriptor)) / 2u) // number of groups in the filesystem -> 512 / 32 / 2 = 8
+#define BLOCKS_PER_GROUP ((DISK_SPACE / BLOCK_SIZE) / GROUPS_COUNT) // number of blocks per group -> 4194304 / 512 / 8 = 1024
 #define INODES_TABLE_BLOCK_COUNT 16u 
-#define INODES_PER_GROUP (INODES_PER_TABLE * INODES_TABLE_BLOCK_COUNT) // number of inodes per group
-
-
+#define INODES_PER_GROUP (INODES_PER_TABLE * INODES_TABLE_BLOCK_COUNT) // number of inodes per group -> 6 * 16 = 96
 
 /**
  * inodes constant 
@@ -52,8 +50,8 @@ struct EXT2DriverRequest
     uint8_t name_len; 
     uint32_t parent_inode; 
     uint32_t buffer_size; 
-
     bool is_directory; 
+    
 }__attribute__((packed));
 
 /**
@@ -115,10 +113,13 @@ struct EXT2BlockGroupDescriptor
     uint32_t bg_inode_bitmap;
 
     /**
-     * 16bit value indicating the total number of free blocks for the represented group.
+     * 32bit block id of the first block of the “inode table” for the group represented.
      */
     uint32_t bg_inode_table;
 
+    /**
+     * 16bit value indicating the total number of free blocks for the represented group.
+     */
     uint16_t bg_free_blocks_count;
 
     /**
@@ -168,7 +169,7 @@ struct EXT2Inode
      * 
      * - The first 12 blocks are direct blocks
      * - The 13th entry in this array is the block number of the first indirect block which is a block containing an array of block ID containing the data
-     * Therefore, the 13th block of the file will be the first block ID contained in the indirect block. With a 1KiB block size, blocks 13 to 268 of the file data are contained in this indirect block.
+     *   Therefore, the 13th block of the file will be the first block ID contained in the indirect block. With a 1KiB block size, blocks 13 to 268 of the file data are contained in this indirect block.
      * - The 14th entry in this array is the block number of the first doubly-indirect block
      * - The 15th entry in this array is the block number of the triply-indirect block
      * 
@@ -177,6 +178,8 @@ struct EXT2Inode
      *  
      */
     uint32_t i_block[15];
+    
+    uint32_t i_next_inode; // 32bit value indicating next inode
 
 }__attribute__((packed));
 
@@ -206,12 +209,18 @@ struct EXT2DirectoryEntry
     /**
      * 8bit value indicating the length of the file name.
      */
-    uint16_t name_len;
+    uint8_t name_len;
 
     /**
      * 8bit unsigned value used to indicate file type.
      */
     uint8_t file_type;
+
+    /**
+     * 256 byte character file name, wont write 256 bytes to memory
+     * Max stirng length is 255 bytes with null terminator
+     */
+    char name[255];
 
 }__attribute__((packed));
 
@@ -273,6 +282,13 @@ uint32_t inode_to_bgd(uint32_t inode);
 uint32_t inode_to_local(uint32_t inode);
 
 /**
+ * @brief get the inode entry from the inode number
+ * @param inode 1 to INODES_PER_GROUP * GROUP_COUNT
+ * @return inode buffer entry
+ */
+struct EXT2Inode get_inode(uint32_t inode);
+
+/**
  * @brief create a new directory using given node
  * first item of directory table is its node location (name will be .)
  * second item of directory is its parent location (name will be ..)
@@ -281,6 +297,70 @@ uint32_t inode_to_local(uint32_t inode);
  * @param parent_inode inode of parent directory (if root directory, the parent is itself)
  */
 void init_directory_table(struct EXT2Inode *node, uint32_t inode, uint32_t parent_inode);
+
+
+/**
+ * @brief updates value of bitmap
+ * @param bitmap pointer to bitmap
+ * @param local_block local id block of bgd
+ */
+void write_to_bitmap(struct BlockBuffer *bitmap, uint32_t local_block);
+
+/**
+ * @brief updates value of bitmap
+ * @param bitmap pointer to bitmap
+ * @param local_block local id block of bgd
+ */
+void mark_block_free(struct BlockBuffer *bitmap, uint32_t local_block);
+
+/**
+ * @brief updates value of bitmap
+ * @param bitmap pointer to inode bitmap
+ * @param local_inode local inode of bitmap
+ */
+void mark_inode_free(struct BlockBuffer *bitmap, uint32_t local_inode);
+
+/**
+ * @brief checks if directory exists
+ * @param inode inode of the directory
+ */
+bool if_dir_exist(uint32_t inode);
+
+
+/**
+ * @brief returns inode number of entry
+ * @param request the file to be searched
+ * @param is_file if it's a file or not
+ * @return the inode of the file entry, Error Code: 0 not found
+ */
+uint32_t find_entry_inode(struct EXT2DriverRequest* request, bool *is_valid_file);
+
+/**
+ * @brief returns inode number of entry
+ * @param parent_inode inode of the parent directory
+ * @param fileEntry the directory entry of the file
+ * @return Error Code: 0 entry succesfully added - 1 entry was not added
+ */
+uint8_t write_to_dir_table(uint32_t parent_inode, struct EXT2DirectoryEntry* fileEntry);
+
+/**
+ * @brief deletes a directory entry
+ * @param parent_inode inode of the parent directory
+ * @param entry_inode inode of the entry to be deleted
+ * @return Error Code: 0 entry succesfully deleted - 1 entry was not deleted
+ */
+uint8_t delete_dir_entry(uint32_t parent_inode, uint32_t entry_inode);
+
+/**
+ * @brief creates a directory entry
+ * @param inode inode number of file entry
+ * @param name_len the name length of the file entry
+ * @param file_type the entry file type
+ * @param name the name of the file entry
+ * @return EXT2DirectoryEntry
+ */
+struct EXT2DirectoryEntry new_entry(uint32_t inode, uint8_t name_len, uint8_t file_type, char* name);
+
 /**
  * @brief check whether filesystem signature is missing or not in boot sector
  *
@@ -296,7 +376,7 @@ void create_ext2(void);
 
 /**
  * @brief Initialize file system driver state, if is_empty_storage() then create_ext2()
- * Else, read and cache super block (located at block 1) and bgd table (located at block 2) into state
+ * Else, read and cache super block (located at block 2) and bgd table (located at block 3) into state
  */
 void initialize_filesystem_ext2(void);
 
@@ -316,14 +396,20 @@ bool is_directory_empty(uint32_t inode);
  * @param request buf point to struct EXT2 Directory
  * @return Error code: 0 success - 1 not a folder - 2 not found - 3 parent folder invalid - -1 unknown
  */
-int8_t read_directory(struct EXT2DriverRequest *prequest);
+int8_t read_directory(struct EXT2DriverRequest *request);
 
 /**
  * @brief EXT2 read, read a file from file system
  * @param request All attribute will be used except is_dir for read, buffer_size will limit reading count
  * @return Error code: 0 success - 1 not a file - 2 not enough buffer - 3 not found - 4 parent folder invalid - -1 unknown
  */
-int8_t read(struct EXT2DriverRequest request);
+int8_t read(struct EXT2DriverRequest *request);
+
+/**
+ * @brief EXT2 write, but the file is split accordingly
+ * @param All attribute will be used for write except is_dir, buffer_size == 0 then create a folder / directory. It is possible that exist file with name same as a folder
+ */
+int8_t split_write(struct EXT2DriverRequest *request);
 
 /**
  * @brief EXT2 write, write a file or a folder to file system
@@ -350,6 +436,19 @@ int8_t delete(struct EXT2DriverRequest request);
 uint32_t allocate_node(void); 
 
 /**
+ * @brief allocate a single block from the disk, also writes the bitmap while at it
+ * @return block id
+ */
+uint32_t allocate_block();
+
+/**
+ * @brief allocate a single block at the specified bgd from the disk, also writes the bitmap while at it
+ * @param prefered_bgd the bgd to be written at
+ * @return block id
+ */
+uint32_t allocate_block_by_bgd(uint32_t prefered_bgd);
+
+/**
  * @brief deallocate node from the disk, will also deallocate its used blocks
  * also all of the blocks of indirect blocks if necessary
  * @param inode that needs to be deallocated
@@ -359,7 +458,7 @@ void deallocate_node(uint32_t inode);
 /**
  * @brief deallocate node blocks
  * @param locations node->block
- * @param blocks number of blocks
+ * @param blocks number of blocks, 1 - 15 (assumption it's deallocating the entire inode)
  */
 void deallocate_blocks(void *loc, uint32_t blocks);
 
@@ -369,8 +468,8 @@ void deallocate_blocks(void *loc, uint32_t blocks);
  * @param blocks number of blocks
  * @param bitmap block bitmap
  * @param depth depth of the block
- * @param last_bgd last bgd that is used
- * @param bgd_loaded whether bgd is loaded or not
+ * @param last_bgd last bgd that is used for disk I/O
+ * @param bgd_loaded whether bgd is loaded or not to buffer
  * @return new last bgd
  */
 uint32_t deallocate_block(uint32_t *locations, uint32_t blocks, struct BlockBuffer *bitmap, uint32_t depth, uint32_t *last_bgd, bool bgd_loaded);
@@ -393,5 +492,18 @@ void allocate_node_blocks(void *ptr, struct EXT2Inode *node, uint32_t prefered_b
  * @param inode location of the node
  */
 void sync_node(struct EXT2Inode *node, uint32_t inode);
+
+/**
+ * @brief update node with new block entry, also writes to memory
+ * @param node pointer of node
+ * @param block_idx the block idx to be assigned to node->block
+ * @return 0 if success, -1 if failed
+ */
+int8_t update_node_directory(struct EXT2Inode *node, uint32_t block_idx);
+
+/**
+ * @brief update bgdt and sb to the disk
+ */
+void sync_sb_bgdt();
 
 #endif
