@@ -59,6 +59,42 @@
 #define IRQ_PRIMARY_ATA  14
 #define IRQ_SECOND_ATA   15
 
+// CPU Exceptions
+#define DIVISION_BY_ZERO            0x0
+#define DEBUG_EXCEPTION             0x1
+#define NON_MASK_INTERRUPT          0x2
+#define BREAKPOINT_EXCEPTION        0x3
+#define OVERFLOW_EXCEPTION          0x4
+#define BOUND_RANGE_EXCEED          0x5
+#define INVALID_OPCODE              0x6
+#define DEVICE_UNAVAILABLE          0x7
+#define DOUBLE_FAULT                0x8
+#define COPROCESSOR_EXCEPTION       0x9
+#define INVALID_TSS                 0xA
+#define SEGMENT_NOT_PRESENT         0xB
+#define STACK_SEGMENT_FAULT         0xC
+#define GENERAL_PROTECTION_FAULT    0xD
+#define PAGE_FAULT                  0xE
+#define RESERVED_EX_0XF             0xF
+#define X87_FLOATING_EXCEPTION      0x10
+#define ALIGNMENT_CHECK             0x11
+#define MACHINE_CHECK               0x12
+#define SIMD_FLOATING_EXCEPTION     0x13
+#define VIRTUALIZATION_EXCEPTION    0x14
+#define CONTROL_PROT_EXCEPTION      0x15
+#define RESERVED_EX_0X16            0x16
+#define RESERVED_EX_0X17            0x17
+#define RESERVED_EX_0X18            0x18
+#define RESERVED_EX_0X19            0x19
+#define RESERVED_EX_0X1A            0x1A
+#define RESERVED_EX_0X1B            0x1B
+#define HYPERVISOR_INJ_EXCEPTION    0x1C
+#define VMM_COMM_EXCEPTION          0x1D
+#define SECURITY_EXCEPTION          0x1E
+#define RESERVED_EX_0X1F            0x1F
+
+#define SYSCALL_CALL                0x30
+
 
 /**
  * CPURegister, store CPU registers values.
@@ -74,8 +110,8 @@ struct CPURegister {
         uint32_t esi;
     } __attribute__((packed)) index;
     struct {
-        uint32_t esp;
         uint32_t ebp;
+        uint32_t esp;
     } __attribute__((packed)) stack;
     struct {
         uint32_t ebx;
@@ -125,7 +161,33 @@ struct InterruptFrame {
     struct InterruptStack int_stack;
 } __attribute__((packed));
 
+extern struct TSSEntry _interrupt_tss_entry;
 
+/**
+ * TSSEntry, Task State Segment. Used when jumping back to ring 0 / kernel
+ */
+struct TSSEntry {
+    uint32_t prev_tss; // Previous TSS 
+    uint32_t esp0;     // Stack pointer to load when changing to kernel mode
+    uint32_t ss0;      // Stack segment to load when changing to kernel mode
+    // Unused variables
+    uint32_t unused_register[23];
+} __attribute__((packed));
+
+/**
+ * time frame struct for printing, received from RTC, processed in clock.c, printed in system call
+ */
+struct TimeFrame{
+    int second;
+    int minute;
+    int hour;
+    int day;
+    int month;
+    int year;
+};
+
+// Set kernel stack in TSS
+void set_tss_kernel_current_stack(void);
 
 // Activate PIC mask for keyboard only
 void activate_keyboard_interrupt(void);
@@ -154,26 +216,7 @@ void pic_remap(void);
  */
 void main_interrupt_handler(struct InterruptFrame frame);
 
-extern struct TSSEntry _interrupt_tss_entry;
-
-/**
- * TSSEntry, Task State Segment. Used when jumping back to ring 0 / kernel
- */
-struct TSSEntry {
-    uint32_t prev_tss; // Previous TSS 
-    uint32_t esp0;     // Stack pointer to load when changing to kernel mode
-    uint32_t ss0;      // Stack segment to load when changing to kernel mode
-    // Unused variables
-    uint32_t unused_register[23];
-} __attribute__((packed));
-
-// Set kernel stack in TSS
-void set_tss_kernel_current_stack(void);
-
-void puts(char* str, uint32_t len, uint8_t color);
-
-void syscall(struct InterruptFrame frame);
-
-void kernel_putchar(char c, uint8_t color);
+// System call handler
+// void syscall(struct InterruptFrame frame);
 
 #endif
