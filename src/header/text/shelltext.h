@@ -1,0 +1,23 @@
+#include "framebuffer.h"
+
+/**
+ * Put character to framebuffer
+ * @param c character
+ * @param color character color
+ */
+void put_char(char c, uint8_t color);
+
+/**
+ * Put string to framebuffer, with length for safer user
+ * @param str string
+ * @param strlen string length
+ * @param color character color
+ */
+void puts_len(char* str, uint32_t strlen, uint8_t color);
+
+// /**
+//  * Put string to framebuffer
+//  * @param str string
+//  * @param color character color
+//  */
+// void puts(char* str, uint8_t color);
