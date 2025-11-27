@@ -1,7 +1,6 @@
-<p align="center">
-  <img src="mascot.gif" width="400" alt="Mahiru-chan >///<">
+<p align="center" style="width=100%;">
+  <img src="mascot.gif" width="100%" alt="Mahiru-chan >///<">
 </p>
-
 
 # Tugas Besar IF2130 Sistem Operasi - 2025/2026
 
@@ -29,9 +28,13 @@ sudo apt install -y nasm gcc qemu-system-x86 make genisoimage gdb
 
 ```
 make build
-make disk && qemu-system-i386 -s -drive file=bin/storage.bin,format=raw,if=ide,index=0,media=disk -cdrom bin/ROSE.iso -boot d -m 32
+make disk
+make insert-shell
+make run
 ```
+
+<!-- make insert-clock -->
+<!-- && qemu-system-i386 -s -drive file=bin/storage.bin,format=raw,if=ide,index=0,media=disk -cdrom bin/ROSE.iso -boot d -m 32 -->
 
 - Daftar Isi
 - Fitur yang Dibuat
-- Maskot Kelompok Kalian
