@@ -52,4 +52,18 @@ int memcmp(const void *s1, const void *s2, size_t n);
 */
 void *memmove(void *dest, const void *src, size_t n);
 
+/**
+ * @brief returns the length of the string buffer
+ * @param buffer string to be checked
+ * @return the length of the string
+ */
+int32_t strlen(char* buffer);
+
+/**
+ * @brief converts string to tokens of strings with user input delim
+ * @param str the string to be tokenized
+ * @param delim delimitor between each token
+ */
+char* my_strtok(char* str, char delim);
+
 #endif

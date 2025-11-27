@@ -15,6 +15,21 @@ ASRCS := $(shell find $(SOURCE_FOLDER) -name '*.s' ! -name 'kernel-entrypoint.s'
 OBJS := $(patsubst $(SOURCE_FOLDER)/%.c,$(OUTPUT_FOLDER)/%.o,$(SRCS))
 AOBJS := $(patsubst $(SOURCE_FOLDER)/%.s,$(OUTPUT_FOLDER)/%.o,$(ASRCS))
 
+KERNEL_OBJS = bin/kernel.o \
+              bin/cpu/interrupt.o \
+              bin/cpu/idt.o \
+              bin/cpu/portio.o \
+              bin/gdt.o \
+              bin/filesystem/ext2.o \
+              bin/driver/disk.o \
+              bin/driver/keyboard.o \
+              bin/memory/paging.o \
+              bin/stdlib/string.o \
+              bin/kernel-entrypoint.o \
+			  bin/text/framebuffer.o \
+			  bin/cpu/interrupt_stub.o
+
+
 # Flags
 WARNING_CFLAG = -Wall -Wextra -Werror
 DEBUG_CFLAG   = -fshort-wchar -g
@@ -26,17 +41,16 @@ LFLAGS        = -T $(SOURCE_FOLDER)/linker.ld -melf_i386
 disk:
 	@qemu-img create -f raw $(OUTPUT_FOLDER)/$(DISK_NAME).bin 4M;
 run: all
-	@qemu-system-i386 -s -drive file=bin/storage.bin,format=raw,if=ide,index=0,media=disk -cdrom bin/ROSE.iso -boot d -m 32
+	@qemu-system-i386 -s -S -drive file=bin/storage.bin,format=raw,if=ide,index=0,media=disk -cdrom bin/ROSE.iso -boot d -m 32
 all: build
 build: iso
 clean:
 	rm -rf *.o *.iso $(OUTPUT_FOLDER)/*.iso $(OUTPUT_FOLDER)/kernel $(OUTPUT_FOLDER)/**/*.o $(OUTPUT_FOLDER)/storage.bin
 
 # build kernel from all discovered object files
-kernel: $(OBJS) $(AOBJS) $(OUTPUT_FOLDER)/kernel-entrypoint.o
-	@$(LIN) $(LFLAGS) $(OBJS) $(AOBJS) $(OUTPUT_FOLDER)/kernel-entrypoint.o -o $(OUTPUT_FOLDER)/kernel
+kernel: $(KERNEL_OBJS)
 	@echo Linking object files and generate elf32...
-	@rm -f *.o $(OUTPUT_FOLDER)/*.o
+	ld -melf_i386 -T src/linker.ld -o bin/kernel $(KERNEL_OBJS)
 
 # assemble kernel entrypoint
 $(OUTPUT_FOLDER)/kernel-entrypoint.o: $(SOURCE_FOLDER)/kernel-entrypoint.s
