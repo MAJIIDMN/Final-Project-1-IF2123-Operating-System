@@ -14,9 +14,9 @@ struct GlobalDescriptorTable global_descriptor_table = {
             .dpl           = 0,
             .present       = 0,
             .segment_high  = 0x0,
-            .available     = 0,
+            .avl           = 0,
             .long_mode     = 0,
-            .big           = 0,
+            .db            = 0,
             .granularity   = 0,
             .base_high     = 0x00,
         },
@@ -31,9 +31,9 @@ struct GlobalDescriptorTable global_descriptor_table = {
             .dpl           = 0,       // ring 0
             .present       = 1,       // P=1
             .segment_high  = 0xF,     // Limit[19:16]
-            .available     = 0,
+            .avl           = 0,
             .long_mode     = 0,       // L=0 (32-bit)
-            .big           = 1,       // D/B=1 (32-bit operand)
+            .db            = 1,       // D/B=1 (32-bit operand)
             .granularity   = 1,       // G=1 (4KiB)
             .base_high     = 0x00,    // Base[31:24]
         },
@@ -48,9 +48,9 @@ struct GlobalDescriptorTable global_descriptor_table = {
             .dpl           = 0,
             .present       = 1,
             .segment_high  = 0xF,
-            .available     = 0,
+            .avl           = 0,
             .long_mode     = 0,
-            .big           = 1,
+            .db            = 1,
             .granularity   = 1,
             .base_high     = 0x00,
         },
@@ -65,9 +65,9 @@ struct GlobalDescriptorTable global_descriptor_table = {
             .dpl           = 3,       // ring 3
             .present       = 1,       // P=1
             .segment_high  = 0xF,     // Limit[19:16]
-            .available     = 0,
+            .avl           = 0,
             .long_mode     = 0,       // L=0 (32-bit)
-            .big           = 1,       // D/B=1 (32-bit operand)
+            .db            = 1,       // D/B=1 (32-bit operand)
             .granularity   = 1,       // G=1 (4KiB)
             .base_high     = 0x00,    // Base[31:24]
         },
@@ -82,9 +82,9 @@ struct GlobalDescriptorTable global_descriptor_table = {
             .dpl           = 3,
             .present       = 1,
             .segment_high  = 0xF,
-            .available     = 0,
+            .avl           = 0,
             .long_mode     = 0,
-            .big           = 1,
+            .db            = 1,
             .granularity   = 1,
             .base_high     = 0x00,
         },
@@ -100,7 +100,7 @@ struct GlobalDescriptorTable global_descriptor_table = {
             .type_bit          = 0x9,
             .dpl               = 0,    // DPL
             .present           = 1,    // P bit
-            .big               = 0,    // D/B bit
+            .db                = 0,    // D/B bit
             .long_mode         = 0,    // L bit
             .granularity       = 0,    // G bit
         },
