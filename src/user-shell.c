@@ -151,6 +151,10 @@ void run_prompt() {
                 char* arg = my_strtok(NULL, '\0');
                 kill(arg);
         }
+        else if(memcmp(token, "badapple", 8) == 0){
+                char* arg = my_strtok(NULL, '\0');
+                badapple(arg);
+        }
         else if(memcmp(token, "clear", 5) == 0){
                 syscall(CLEAR_FRAMEBUFFER, 0, 0, 0);
         }
@@ -170,6 +174,7 @@ void run_prompt() {
                 puts("exec ", BIOS_YELLOW);
                 puts("ps ", BIOS_YELLOW);
                 puts("kill ", BIOS_YELLOW);
+                puts("badapple ", BIOS_YELLOW);
                 putchar('\n', BIOS_WHITE);
         }
         else{

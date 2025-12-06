@@ -14,6 +14,7 @@
 #include "header/shell/kill.h"
 #include "header/shell/ps.h"
 #include "header/shell/find.h"
+#include "header/shell/badapple.h"
 #include "header/shell/shell-utils.h"
 
 #define BIOS_BLACK          0b0000
