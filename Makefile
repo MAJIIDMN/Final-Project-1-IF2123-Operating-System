@@ -4,16 +4,9 @@ LIN           = ld
 CC            = gcc
 
 # Directory
-SOURCE_FOLDER	= src
-OUTPUT_FOLDER	= bin
-ISO_NAME		= ROSE
-DISK_NAME		= storage
-
-# discover sources and create corresponding object paths in $(OUTPUT_FOLDER)
-SRCS := $(shell find $(SOURCE_FOLDER) -name '*.c' ! -path '$(SOURCE_FOLDER)/external/*')
-ASRCS := $(shell find $(SOURCE_FOLDER) -name '*.s' ! -name 'kernel-entrypoint.s')
-OBJS := $(patsubst $(SOURCE_FOLDER)/%.c,$(OUTPUT_FOLDER)/%.o,$(SRCS))
-AOBJS := $(patsubst $(SOURCE_FOLDER)/%.s,$(OUTPUT_FOLDER)/%.o,$(ASRCS))
+SOURCE_FOLDER = src
+OUTPUT_FOLDER = bin
+ISO_NAME      = ROSE
 
 # Flags
 WARNING_CFLAG = -Wall -Wextra -Werror
@@ -23,52 +16,79 @@ CFLAGS        = $(DEBUG_CFLAG) $(WARNING_CFLAG) $(STRIP_CFLAG) -m32 -c -I$(SOURC
 AFLAGS        = -f elf32 -g -F dwarf
 LFLAGS        = -T $(SOURCE_FOLDER)/linker.ld -melf_i386
 
-disk:
-	@qemu-img create -f raw $(OUTPUT_FOLDER)/$(DISK_NAME).bin 4M;
+# Disk
+DISK_NAME      = storage
+
+
 run: all
-	@qemu-system-i386 -s -drive file=bin/storage.bin,format=raw,if=ide,index=0,media=disk -cdrom bin/ROSE.iso -boot d -m 32
+	@qemu-system-i386 -s -S -drive file=$(OUTPUT_FOLDER)/$(DISK_NAME).bin,format=raw,if=ide,index=0,media=disk -cdrom $(OUTPUT_FOLDER)/$(ISO_NAME).iso
 all: build
 build: iso
 clean:
-	rm -rf *.o *.iso $(OUTPUT_FOLDER)/*.iso $(OUTPUT_FOLDER)/kernel $(OUTPUT_FOLDER)/**/*.o $(OUTPUT_FOLDER)/storage.bin
+	rm -rf *.o *.iso $(OUTPUT_FOLDER)/kernel $(OUTPUT_FOLDER)/$(DISK_NAME).bin
 
-# build kernel from all discovered object files
-kernel: $(OBJS) $(AOBJS) $(OUTPUT_FOLDER)/kernel-entrypoint.o
-	@$(LIN) $(LFLAGS) $(OBJS) $(AOBJS) $(OUTPUT_FOLDER)/kernel-entrypoint.o -o $(OUTPUT_FOLDER)/kernel
+
+
+kernel:
+	@$(ASM) $(AFLAGS) $(SOURCE_FOLDER)/kernel-entrypoint.s -o $(OUTPUT_FOLDER)/kernel-entrypoint.o
+	@$(ASM) $(AFLAGS) $(SOURCE_FOLDER)/cpu/intsetup.s -o $(OUTPUT_FOLDER)/intsetup.o
+	@$(ASM) $(AFLAGS) $(SOURCE_FOLDER)/context-switch.s -o $(OUTPUT_FOLDER)/context-switch.o
+# TODO: Compile C file with CFLAGS
+	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/kernel.c -o $(OUTPUT_FOLDER)/kernel.o
+	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/stdlib/string.c -o $(OUTPUT_FOLDER)/string.o
+	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/cpu/gdt.c -o $(OUTPUT_FOLDER)/gdt.o
+	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/cpu/portio.c -o $(OUTPUT_FOLDER)/portio.o
+	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/text/framebuffer.c -o $(OUTPUT_FOLDER)/framebuffer.o
+	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/text/shelltext.c -o $(OUTPUT_FOLDER)/shelltext.o
+	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/cpu/interrupt.c -o $(OUTPUT_FOLDER)/interrupt.o
+	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/cpu/idt.c -o $(OUTPUT_FOLDER)/idt.o
+	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/driver/keyboard.c -o $(OUTPUT_FOLDER)/keyboard.o
+	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/driver/disk.c -o $(OUTPUT_FOLDER)/disk.o
+	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/filesystem/ext2.c -o $(OUTPUT_FOLDER)/ext2.o
+	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/memory/paging.c -o $(OUTPUT_FOLDER)/paging.o
+	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/shell/cat.c -o $(OUTPUT_FOLDER)/cat.o
+	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/shell/ls.c -o $(OUTPUT_FOLDER)/ls.o
+	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/shell/cd.c -o $(OUTPUT_FOLDER)/cd.o
+	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/shell/mkdir.c -o $(OUTPUT_FOLDER)/mkdir.o
+	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/shell/rm.c -o $(OUTPUT_FOLDER)/rm.o
+	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/shell/cp.c -o $(OUTPUT_FOLDER)/cp.o
+	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/shell/mv.c -o $(OUTPUT_FOLDER)/mv.o
+	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/shell/exec.c -o $(OUTPUT_FOLDER)/exec.o
+	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/shell/kill.c -o $(OUTPUT_FOLDER)/kill.o
+	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/shell/badapple.c -o $(OUTPUT_FOLDER)/badapple.o
+	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/shell/ps.c -o $(OUTPUT_FOLDER)/ps.o
+	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/shell/find.c -o $(OUTPUT_FOLDER)/find.o
+	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/shell/shell-utils.c -o $(OUTPUT_FOLDER)/shell-utils.o
+	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/process.c -o $(OUTPUT_FOLDER)/process.o
+	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/scheduler.c -o $(OUTPUT_FOLDER)/scheduler.o
+	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/driver/cmos.c -o $(OUTPUT_FOLDER)/cmos.o
+# End of TODO
+	@$(LIN) $(LFLAGS) bin/*.o -o $(OUTPUT_FOLDER)/kernel
 	@echo Linking object files and generate elf32...
-	@rm -f *.o $(OUTPUT_FOLDER)/*.o
-
-# assemble kernel entrypoint
-$(OUTPUT_FOLDER)/kernel-entrypoint.o: $(SOURCE_FOLDER)/kernel-entrypoint.s
-	@mkdir -p $(dir $@)
-	$(ASM) $(AFLAGS) $< -o $@
-
-# generic rule: compile src/dir/foo.c -> bin/dir/foo.o
-$(OUTPUT_FOLDER)/%.o: $(SOURCE_FOLDER)/%.c
-	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) $< -o $@
-
-# generic rule: assemble src/dir/foo.s -> bin/dir/foo.o (excluding kernel-entrypoint.s)
-$(OUTPUT_FOLDER)/%.o: $(SOURCE_FOLDER)/%.s
-	@mkdir -p $(dir $@)
-	$(ASM) $(AFLAGS) $< -o $@
+	@rm -f *.o
 
 iso: kernel
 	@mkdir -p $(OUTPUT_FOLDER)/iso/boot/grub
 	@cp $(OUTPUT_FOLDER)/kernel     $(OUTPUT_FOLDER)/iso/boot/
 	@cp other/grub1                 $(OUTPUT_FOLDER)/iso/boot/grub/
 	@cp $(SOURCE_FOLDER)/menu.lst   $(OUTPUT_FOLDER)/iso/boot/grub/
-	@genisoimage -R                   \
-        -b boot/grub/grub1         \
-        -no-emul-boot              \
-        -boot-load-size 4          \
-        -A os                      \
-        -input-charset utf8        \
-        -quiet                     \
-        -boot-info-table           \
-        -o $(OUTPUT_FOLDER)/$(ISO_NAME).iso \
-        $(OUTPUT_FOLDER)/iso
+# TODO: Create ISO image
+	@(cd $(OUTPUT_FOLDER) && \
+	genisoimage -R \
+		-b boot/grub/grub1 \
+		-no-emul-boot \
+		-boot-load-size 4 \
+		-A os \
+		-input-charset utf8 \
+		-quiet \
+		-boot-info-table \
+		-o $(ISO_NAME).iso \
+		iso)
+# End of TODO
 	@rm -r $(OUTPUT_FOLDER)/iso/
+
+disk:
+	@qemu-img create -f raw $(OUTPUT_FOLDER)/$(DISK_NAME).bin 4M
 
 inserter:
 	@$(CC) -Wno-builtin-declaration-mismatch -g -I$(SOURCE_FOLDER) \
@@ -80,12 +100,51 @@ inserter:
 user-shell:
 	@$(ASM) $(AFLAGS) $(SOURCE_FOLDER)/crt0.s -o crt0.o
 	@$(CC)  $(CFLAGS) -fno-pie $(SOURCE_FOLDER)/user-shell.c -o user-shell.o
+	@$(CC)  $(CFLAGS) -fno-pie $(SOURCE_FOLDER)/stdlib/string.c -o string.o
+	@$(CC)  $(CFLAGS) -fno-pie $(SOURCE_FOLDER)/shell/cat.c -o cat.o
+	@$(CC)  $(CFLAGS) -fno-pie $(SOURCE_FOLDER)/shell/ls.c -o ls.o
+	@$(CC)  $(CFLAGS) -fno-pie $(SOURCE_FOLDER)/shell/cd.c -o cd.o
+	@$(CC)  $(CFLAGS) -fno-pie $(SOURCE_FOLDER)/shell/mkdir.c -o mkdir.o
+	@$(CC)  $(CFLAGS) -fno-pie $(SOURCE_FOLDER)/shell/rm.c -o rm.o
+	@$(CC)  $(CFLAGS) -fno-pie $(SOURCE_FOLDER)/shell/cp.c -o cp.o
+	@$(CC)  $(CFLAGS) -fno-pie $(SOURCE_FOLDER)/shell/mv.c -o mv.o
+	@$(CC)  $(CFLAGS) -fno-pie $(SOURCE_FOLDER)/shell/exec.c -o exec.o
+	@$(CC)  $(CFLAGS) -fno-pie $(SOURCE_FOLDER)/shell/kill.c -o kill.o
+	@$(CC)  $(CFLAGS) -fno-pie $(SOURCE_FOLDER)/shell/ps.c -o ps.o
+	@$(CC)  $(CFLAGS) -fno-pie $(SOURCE_FOLDER)/shell/find.c -o find.o
+	@$(CC)  $(CFLAGS) -fno-pie $(SOURCE_FOLDER)/shell/badapple.c -o badapple.o
+	@$(CC)  $(CFLAGS) -fno-pie $(SOURCE_FOLDER)/shell/shell-utils.c -o shell-utils.o
 	@$(LIN) -T $(SOURCE_FOLDER)/user-linker.ld -melf_i386 --oformat=binary \
-		crt0.o user-shell.o -o $(OUTPUT_FOLDER)/shell
+		crt0.o user-shell.o string.o cat.o ls.o cd.o mkdir.o rm.o cp.o mv.o exec.o kill.o ps.o shell-utils.o find.o badapple.o -o $(OUTPUT_FOLDER)/shell
 	@echo Linking object shell object files and generate flat binary...
+	@$(LIN) -T $(SOURCE_FOLDER)/user-linker.ld -melf_i386 --oformat=elf32-i386 \
+		crt0.o user-shell.o string.o cat.o ls.o cd.o mkdir.o rm.o cp.o mv.o exec.o kill.o ps.o shell-utils.o find.o badapple.o -o $(OUTPUT_FOLDER)/shell_elf
+	@echo Linking object shell object files and generate ELF32 for debugging...
 	@size --target=binary $(OUTPUT_FOLDER)/shell
-	@rm -f *.o
+	@rm -f *.o	
 
 insert-shell: inserter user-shell
-	@echo Inserting shell into root directory...
-	@cd $(OUTPUT_FOLDER); ./inserter shell 1 $(DISK_NAME).bin
+	@echo Inserting shell into root directory... 
+	@cd $(OUTPUT_FOLDER); ./inserter shell 2 $(DISK_NAME).bin
+
+clock: 
+	@$(ASM) $(AFLAGS) $(SOURCE_FOLDER)/crt0.s -o crt0.o
+	@$(CC) $(CFLAGS) -fno-pie -c $(SOURCE_FOLDER)/driver/cmos.c -o cmos.o
+	@$(CC) $(CFLAGS) -fno-pie -c $(SOURCE_FOLDER)/clock/clock.c -o clock.o
+	@$(CC)  $(CFLAGS) -fno-pie $(SOURCE_FOLDER)/stdlib/string.c -o string.o
+	@$(LIN) -T $(SOURCE_FOLDER)/user-linker.ld -melf_i386 --oformat=binary \
+		crt0.o clock.o cmos.o string.o -o $(OUTPUT_FOLDER)/clock
+	@echo Linking object shell object files and generating flat binary...
+	@$(LIN) -T $(SOURCE_FOLDER)/user-linker.ld -melf_i386 --oformat=elf32-i386 \
+		crt0.o clock.o cmos.o string.o -o $(OUTPUT_FOLDER)/clock_elf
+	@echo Linking object clock object files and generate ELF32 for debugging...
+	@size --target=binary $(OUTPUT_FOLDER)/clock
+	@rm -f *.o
+
+insert-clock: inserter clock
+	@echo Inserting clock into root directory... 
+	@cd $(OUTPUT_FOLDER); ./inserter clock 2 $(DISK_NAME).bin
+
+insert-badapple: inserter
+	@echo Inserting badapple into root directory... 
+	@cd $(OUTPUT_FOLDER); ./inserter badapple 2 $(DISK_NAME).bin

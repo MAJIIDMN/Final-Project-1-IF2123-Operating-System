@@ -23,14 +23,25 @@
             "postDebugTask": "Exit QEMU",
             "targetArchitecture": "x86",
             "customLaunchSetupCommands": [
+                // 1. NON-REMOTE SETUP: Muat simbol kernel (Wajib Path Absolut)
                 {
-                    "text": "target remote localhost:1234",
-                    "description": "Connect to QEMU remote debugger"
+                    "text": "symbol-file ${workspaceFolder}/bin/kernel",
+                    "description": "Get kernel symbols using absolute path"
                 },
+                
+                // 2. KONEKSI: Paling Kritis. Menggunakan Extended-Remote (Terus Mencoba Koneksi)
                 {
-                    "text": "symbol-file kernel",
-                    "description": "Get kernel symbols"
+                    "text": "target extended-remote localhost:1234",
+                    "description": "Connect to QEMU GDB server"
                 },
+                
+                // 3. REMOTE SETUP: Muat simbol user-mode (Dilakukan setelah koneksi)
+                {
+                    "text": "add-symbol-file ${workspaceFolder}/bin/shell_elf 0x0",
+                    "description": "Get shell symbols loaded at virtual address 0x0"
+                },
+                
+                // 4. FINAL SETUP
                 {
                     "text": "set output-radix 16",
                     "description": "Use hexadecimal output"

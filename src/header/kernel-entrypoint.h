@@ -12,18 +12,6 @@
  */
 extern void load_gdt(struct GDTR *gdtr);
 
-/**
- * Main kernel setup function called from assembly entry point.
- * Initializes all kernel subsystems including:
- * - GDT (Global Descriptor Table)
- * - PIC (Programmable Interrupt Controller)
- * - IDT (Interrupt Descriptor Table)
- * - Keyboard interrupt handling
- * - Framebuffer display
- * - Main kernel loop for keyboard input
- */
-void kernel_setup(void);
-
 // Optional linker variable : Pointing to kernel start & end address
 // Note : Use & operator, example : a = (uint32_t) &_linker_kernel_stack_top;
 extern uint32_t _linker_kernel_virtual_addr_start;
