@@ -123,8 +123,22 @@ void run_prompt() {
                 rm(arg, shell_state.curr_dir_inode);
         } 
         else if(memcmp(token, "cat", 3) == 0){
-                char* arg = my_strtok(NULL, '\0'); 
-                cat(arg, shell_state.curr_dir_inode);
+                char* arg1 = my_strtok(NULL, ' '); 
+                if(arg1 != NULL && memcmp(arg1, ">", 1) == 0){
+                        char* path = my_strtok(NULL, '\0');
+                        cat_write(path, shell_state.curr_dir_inode);
+                }else{
+                        cat(arg1, shell_state.curr_dir_inode);
+                }
+        }
+        else if(memcmp(token, "touch", 5) == 0){
+                char* arg = my_strtok(NULL, '\0');
+                touch(arg, shell_state.curr_dir_inode);
+        }
+        else if(memcmp(token, "grep", 4) == 0){
+                char* pattern = my_strtok(NULL, ' ');
+                char* file = my_strtok(NULL, '\0');
+                grep(pattern, file, shell_state.curr_dir_inode);
         }
         else if(memcmp(token, "cp", 2) == 0){
                 char* arg1 = my_strtok(NULL, ' ');
@@ -163,6 +177,8 @@ void run_prompt() {
                 putchar('\n', BIOS_WHITE);
                 puts("help ", BIOS_LIGHT_RED);
                 puts("cat ", BIOS_LIGHT_RED);
+                puts("touch ", BIOS_LIGHT_RED);
+                puts("grep ", BIOS_LIGHT_RED);
                 puts("find ", BIOS_LIGHT_RED);
                 puts("ls ", BIOS_LIGHT_RED);
                 puts("mv ", BIOS_LIGHT_RED);

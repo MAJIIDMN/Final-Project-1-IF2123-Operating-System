@@ -124,8 +124,6 @@ int32_t process_create_user_process(struct EXT2DriverRequest request)
 
         /*------------- END: Loading Executable -------------*/
 
-        // put the fries in the bag go get a j*b cro
-        // "Menyiapkan state & context awal untuk program"
 
         /*------------- START: Context Init -------------*/
         

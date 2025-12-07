@@ -10,6 +10,8 @@
 #include "header/shell/rm.h"
 #include "header/shell/cp.h"
 #include "header/shell/mv.h"
+#include "header/shell/grep.h"
+#include "header/shell/touch.h"
 #include "header/shell/exec.h"
 #include "header/shell/kill.h"
 #include "header/shell/ps.h"

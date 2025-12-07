@@ -9,7 +9,7 @@ void exec(char *arg){
         }
 
         if(findProcess(arg) == -1){
-                puts("exec: process not found cro", BIOS_RED);
+                puts("exec: process not found", BIOS_RED);
                 putchar('\n',BIOS_WHITE);
                 return;
         }
@@ -21,7 +21,7 @@ void exec(char *arg){
 
         for(int i = 0; i < process_count; i++){
                 if(memcmp(arg, process_list[i].name, strlen(arg)) == 0){
-                        puts("exec: gurt process is running yo\n", BIOS_RED);
+                        puts("exec: the process is already running\n", BIOS_RED);
                         return;
                 }
         }
@@ -42,10 +42,10 @@ void exec(char *arg){
         if(retcode == 0){
                 puts("exec: ", BIOS_YELLOW);
                 puts(program_req.name, BIOS_LIGHT_RED);
-                puts(" is succesfully gurting!\n", BIOS_YELLOW);
+                puts(" is succesfully running!\n", BIOS_YELLOW);
         }
         else if(retcode == 4){
-                puts("exec: ts nt an exe cro sygau\n", BIOS_RED);
+                puts("exec: not an executable\n", BIOS_RED);
         }
         else{
                 puts("exec: something wrong happened\n", BIOS_RED);

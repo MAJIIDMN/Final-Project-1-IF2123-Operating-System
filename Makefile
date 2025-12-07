@@ -47,6 +47,8 @@ kernel:
 	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/filesystem/ext2.c -o $(OUTPUT_FOLDER)/ext2.o
 	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/memory/paging.c -o $(OUTPUT_FOLDER)/paging.o
 	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/shell/cat.c -o $(OUTPUT_FOLDER)/cat.o
+	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/shell/grep.c -o $(OUTPUT_FOLDER)/grep.o
+	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/shell/touch.c -o $(OUTPUT_FOLDER)/touch.o
 	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/shell/ls.c -o $(OUTPUT_FOLDER)/ls.o
 	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/shell/cd.c -o $(OUTPUT_FOLDER)/cd.o
 	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/shell/mkdir.c -o $(OUTPUT_FOLDER)/mkdir.o
@@ -102,6 +104,8 @@ user-shell:
 	@$(CC)  $(CFLAGS) -fno-pie $(SOURCE_FOLDER)/user-shell.c -o user-shell.o
 	@$(CC)  $(CFLAGS) -fno-pie $(SOURCE_FOLDER)/stdlib/string.c -o string.o
 	@$(CC)  $(CFLAGS) -fno-pie $(SOURCE_FOLDER)/shell/cat.c -o cat.o
+	@$(CC)  $(CFLAGS) -fno-pie $(SOURCE_FOLDER)/shell/grep.c -o grep.o
+	@$(CC)  $(CFLAGS) -fno-pie $(SOURCE_FOLDER)/shell/touch.c -o touch.o
 	@$(CC)  $(CFLAGS) -fno-pie $(SOURCE_FOLDER)/shell/ls.c -o ls.o
 	@$(CC)  $(CFLAGS) -fno-pie $(SOURCE_FOLDER)/shell/cd.c -o cd.o
 	@$(CC)  $(CFLAGS) -fno-pie $(SOURCE_FOLDER)/shell/mkdir.c -o mkdir.o
@@ -115,10 +119,10 @@ user-shell:
 	@$(CC)  $(CFLAGS) -fno-pie $(SOURCE_FOLDER)/shell/badapple.c -o badapple.o
 	@$(CC)  $(CFLAGS) -fno-pie $(SOURCE_FOLDER)/shell/shell-utils.c -o shell-utils.o
 	@$(LIN) -T $(SOURCE_FOLDER)/user-linker.ld -melf_i386 --oformat=binary \
-		crt0.o user-shell.o string.o cat.o ls.o cd.o mkdir.o rm.o cp.o mv.o exec.o kill.o ps.o shell-utils.o find.o badapple.o -o $(OUTPUT_FOLDER)/shell
+		crt0.o user-shell.o string.o cat.o grep.o touch.o ls.o cd.o mkdir.o rm.o cp.o mv.o exec.o kill.o ps.o shell-utils.o find.o badapple.o -o $(OUTPUT_FOLDER)/shell
 	@echo Linking object shell object files and generate flat binary...
 	@$(LIN) -T $(SOURCE_FOLDER)/user-linker.ld -melf_i386 --oformat=elf32-i386 \
-		crt0.o user-shell.o string.o cat.o ls.o cd.o mkdir.o rm.o cp.o mv.o exec.o kill.o ps.o shell-utils.o find.o badapple.o -o $(OUTPUT_FOLDER)/shell_elf
+		crt0.o user-shell.o string.o cat.o grep.o touch.o ls.o cd.o mkdir.o rm.o cp.o mv.o exec.o kill.o ps.o shell-utils.o find.o badapple.o -o $(OUTPUT_FOLDER)/shell_elf
 	@echo Linking object shell object files and generate ELF32 for debugging...
 	@size --target=binary $(OUTPUT_FOLDER)/shell
 	@rm -f *.o	

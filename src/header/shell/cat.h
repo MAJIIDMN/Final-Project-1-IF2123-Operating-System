@@ -11,4 +11,11 @@
  */
 void cat(char *arg, uint32_t curr_dir_inode);
 
+/**
+ * @brief cat redirection style writer, create/overwrite file with interactive input
+ * @param path path to file (creates intermediate directories if needed)
+ * @param curr_dir_inode current directory inode
+ */
+void cat_write(char *path, uint32_t curr_dir_inode);
+
 #endif

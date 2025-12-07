@@ -45,8 +45,6 @@ void mv(char* arg1, char* arg2, uint32_t curr_dir_inode){
                 return;
         }
 
-        // this marks the seperation method for moving a file and a directory
-        // ts so ahh cro ):
         if(is_dir){
                 
                 char* dot = ".";

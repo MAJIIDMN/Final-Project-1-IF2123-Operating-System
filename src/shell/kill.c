@@ -9,7 +9,7 @@ void kill(char *arg){
         }
 
         if(findProcess(arg) == -1 || !findRunningProcess(arg)){
-                puts("kill: process not found cro", BIOS_RED);
+                puts("kill: process not found", BIOS_RED);
                 putchar('\n',BIOS_WHITE);
                 return;
         }
@@ -34,12 +34,12 @@ void kill(char *arg){
         if(retcode == 0){
                 puts("kill: PID ", BIOS_YELLOW);
                 convert_and_print_pid(pid);
-                puts(" succesfully gurted!\n", BIOS_YELLOW);
+                puts("Succesfully killed!\n", BIOS_YELLOW);
         }
         else {
                 puts("kill: Process", BIOS_RED);
                 convert_and_print_pid(pid);
-                puts(" not found cro\n", BIOS_RED);
+                puts("Not found\n", BIOS_RED);
         }
 
 }
