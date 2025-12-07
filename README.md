@@ -19,10 +19,10 @@
 0. Buka repository ini
 1. Update WSL kalian
 
-```
-sudo apt update
-sudo apt install -y nasm gcc qemu-system-x86 make genisoimage gdb
-```
+   ```
+   sudo apt update
+   sudo apt install -y nasm gcc qemu-system-x86 make genisoimage gdb
+   ```
 
 2. Build & jalankan kernel dengan perintah berikut
 
@@ -30,6 +30,7 @@ sudo apt install -y nasm gcc qemu-system-x86 make genisoimage gdb
 make build
 make disk
 make insert-shell
+make insert-clock
 make run
 ```
 
