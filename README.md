@@ -19,7 +19,7 @@ Tugas Besar IF2130 Sistem Operasi - 2025/2026
 ## Menjalankan Program
 
 0. Buka repository ini
-1. Update WSL kalian
+1. Update WSL
 
    ```
    sudo apt update
@@ -53,9 +53,9 @@ Tugas Besar IF2130 Sistem Operasi - 2025/2026
 
 ## Fitur
 
-| No  | Fitur       |
-| --- | ----------- |
-| 1   | Milestone 1 |
-| 2   | Milestone 2 |
-| 3   | Milestone 3 |
-| 4   | Milestone 4 |
+| No  | Fitur                            |
+| --- | -------------------------------- |
+| 1   | Framebuffer, Interrupt, Driver   |
+| 2   | File System EXT2                 |
+| 3   | Paging, User Mode, Shell         |
+| 4   | Process, Scheduler, Multitasking |
