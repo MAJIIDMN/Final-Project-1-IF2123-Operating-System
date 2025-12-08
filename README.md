@@ -38,8 +38,24 @@ Tugas Besar IF2130 Sistem Operasi - 2025/2026
 
 ## Daftar Isi
 
+- `src/` — kode sumber utama
+  - `src/cpu/`
+  - `src/driver/`
+  - `src/filesystem/`
+  - `src/memory/`
+  - `src/shell/`
+  - `src/stdlib/`
+  - `src/text/`
+- `src/header/` — header untuk seluruh modul
+- `bin/` — output build (kernel, image, tools)
+- `other/` — aset tambahan (mis. grub1)
+- `.github/`, `.kit/`, `.vscode/` — konfigurasi tambahan
+
 ## Fitur
 
-| No  | Fitur |
-| --- | ----- |
-| 1   |       |
+| No  | Fitur       |
+| --- | ----------- |
+| 1   | Milestone 1 |
+| 2   | Milestone 2 |
+| 3   | Milestone 3 |
+| 4   | Milestone 4 |
