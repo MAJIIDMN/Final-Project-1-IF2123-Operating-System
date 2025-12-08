@@ -2,9 +2,11 @@
   <img src="mascot.gif" width="100%" alt="Mahiru-chan >///<">
 </p>
 
-# Tugas Besar IF2130 Sistem Operasi - 2025/2026
+# ROSE
 
-## ROSE
+Tugas Besar IF2130 Sistem Operasi - 2025/2026
+
+## Authors
 
 | NIM      | Nama Anggota             |
 | -------- | ------------------------ |
@@ -26,16 +28,18 @@
 
 2. Build & jalankan kernel dengan perintah berikut
 
-```
-make build
-make disk
-make insert-shell
-make insert-clock
-make run
-```
+   ```
+   make build
+   make disk
+   make insert-shell
+   make insert-clock
+   make run
+   ```
 
-<!-- make insert-clock -->
-<!-- && qemu-system-i386 -s -drive file=bin/storage.bin,format=raw,if=ide,index=0,media=disk -cdrom bin/ROSE.iso -boot d -m 32 -->
+## Daftar Isi
 
-- Daftar Isi
-- Fitur yang Dibuat
+## Fitur
+
+| No  | Fitur |
+| --- | ----- |
+| 1   |       |
