@@ -131,6 +131,9 @@ void run_prompt() {
                         cat(arg1, shell_state.curr_dir_inode);
                 }
         }
+        else if(memcmp(token, "shutdown", 8) == 0){
+                syscall(SHUTDOWN, 0, 0, 0);
+        }
         else if(memcmp(token, "touch", 5) == 0){
                 char* arg = my_strtok(NULL, '\0');
                 touch(arg, shell_state.curr_dir_inode);
@@ -191,6 +194,7 @@ void run_prompt() {
                 puts("ps ", BIOS_YELLOW);
                 puts("kill ", BIOS_YELLOW);
                 puts("badapple ", BIOS_YELLOW);
+                puts("shutdown ", BIOS_YELLOW);
                 putchar('\n', BIOS_WHITE);
         }
         else{

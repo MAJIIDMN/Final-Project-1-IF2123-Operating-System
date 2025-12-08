@@ -4,6 +4,7 @@
 #include "header/cpu/gdt.h"
 #include "header/filesystem/ext2.h"
 #include "header/text/shelltext.h"
+#include "header/text/welcome.h"
 #include "header/process/scheduler.h"
 #include "header/stdlib/string.h"
 
@@ -122,6 +123,7 @@ void syscall(struct InterruptFrame frame) {
                                 clear_keyboard_buffer();
                         }
                         break;
+                
                 case 10:
                         // clear framebuffer terminal
                         framebuffer_clear();
@@ -204,6 +206,11 @@ void syscall(struct InterruptFrame frame) {
                                         }
                                 }
                         }
+                        break;
+                
+                case 19:
+                        // shutdown syscall: show goodbye then halt
+                        show_goodbye();
                         break;
                 
                 case 17:

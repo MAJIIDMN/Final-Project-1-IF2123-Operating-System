@@ -39,6 +39,7 @@ kernel:
 	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/cpu/gdt.c -o $(OUTPUT_FOLDER)/gdt.o
 	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/cpu/portio.c -o $(OUTPUT_FOLDER)/portio.o
 	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/text/framebuffer.c -o $(OUTPUT_FOLDER)/framebuffer.o
+	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/text/welcome.c -o $(OUTPUT_FOLDER)/welcome.o
 	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/text/shelltext.c -o $(OUTPUT_FOLDER)/shelltext.o
 	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/cpu/interrupt.c -o $(OUTPUT_FOLDER)/interrupt.o
 	$(CC) $(CFLAGS) $(SOURCE_FOLDER)/cpu/idt.c -o $(OUTPUT_FOLDER)/idt.o

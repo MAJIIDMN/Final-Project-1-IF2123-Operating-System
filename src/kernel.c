@@ -11,6 +11,7 @@
 #include "header/memory/paging.h"
 #include "header/process/process.h"
 #include "header/process/scheduler.h"
+#include "header/text/welcome.h"
 
 void kernel_setup(void) {
     load_gdt(&_gdt_gdtr);
@@ -19,6 +20,7 @@ void kernel_setup(void) {
     activate_keyboard_interrupt();
     framebuffer_clear();
     framebuffer_set_cursor(0, 0);
+    show_welcome();
     initialize_filesystem_ext2();
     gdt_install_tss();
     set_tss_register();

@@ -55,6 +55,7 @@
 #define CHECK_PROCESS_RUN 16
 #define DELETE_DIR_ENTRY 17
 #define WRITE_DIR_ENTRY 18
+#define SHUTDOWN 19
 
 #define PROMPT_SIZE 1024 // Maximum length for a prompt
 #define MAX_DIR_NAME 256 // Maximum length of directory name, including null terminator
