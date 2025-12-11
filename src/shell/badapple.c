@@ -47,43 +47,39 @@ void badapple(){
 
         uint32_t data_idx = 0;
 
-        bool is_frame_num = true;
-        bool is_double_nl = false;
-
-        char badapple_frame[FRAME_SIZE+1];
+        char badapple_frame[FRAME_SIZE+13]; // 12*41 + 12 newlines + null
         memset(badapple_frame,0x0,sizeof(badapple_frame));
-        uint32_t frame_idx = 0;
 
         while(badapple_data[data_idx]!=0x0){
-                if(is_frame_num){
-                        while(badapple_data[data_idx]!='\n'){
-                                data_idx++;
-                        }
-                        is_frame_num = false;
-                }
-                else if(!is_frame_num && !is_double_nl){
-                        int count = 0;
-                        while (count < FRAME_SIZE)
-                        {
-                                badapple_frame[frame_idx] = badapple_data[data_idx];
-                                data_idx++;
-                                frame_idx++;
-                                count++;
-                        }
-                        syscall(CLEAR_FRAMEBUFFER,0x0,0x0,0x0);
-                        puts(badapple_frame,BIOS_WHITE);
-                        delay(3200);
-                        memset(badapple_frame,0x0,FRAME_SIZE);
-                        frame_idx = 0;
-                        is_double_nl = true;
-                }
-                else if(is_double_nl){
+                // Skip "Frame: N\n" header line
+                while(badapple_data[data_idx]!='\n' && badapple_data[data_idx]!=0x0){
                         data_idx++;
-                        is_frame_num = true;
-                        is_double_nl = false;
+                }
+                if(badapple_data[data_idx]=='\n') data_idx++; // skip newline after header
+
+                // Read 12 lines of 41 chars each (with newlines)
+                memset(badapple_frame, 0x0, sizeof(badapple_frame));
+                uint32_t frame_idx = 0;
+                for(int row = 0; row < 12; row++){
+                        // Read 41 chars for this row
+                        for(int col = 0; col < 41 && badapple_data[data_idx]!='\n' && badapple_data[data_idx]!=0x0; col++){
+                                badapple_frame[frame_idx++] = badapple_data[data_idx++];
+                        }
+                        // Skip newline at end of row
+                        if(badapple_data[data_idx]=='\n') data_idx++;
+                        // Add newline to frame buffer for display
+                        badapple_frame[frame_idx++] = '\n';
                 }
 
-                data_idx++;
+                // Display frame
+                syscall(CLEAR_FRAMEBUFFER,0x0,0x0,0x0);
+                puts(badapple_frame,BIOS_WHITE);
+                delay(3200);
+
+                // Skip blank line separator
+                while(badapple_data[data_idx]=='\n' && badapple_data[data_idx]!=0x0){
+                        data_idx++;
+                }
         }
 
         puts("the end of the frame... \n",BIOS_YELLOW);

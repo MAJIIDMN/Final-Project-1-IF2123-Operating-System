@@ -1,7 +1,7 @@
 #ifndef BADAPPLE_H_
 #define BADAPPLE_H_
 
-#define FILE_SIZE 1400000
+#define FILE_SIZE 4000000
 #define FRAME_SIZE 12*41
 #define CYCLES_PER_MS 10000
 
